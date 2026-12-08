@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <title>M.LEAGUE 数据站</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame top">
+      <a class="wordmark" href="./">M.LEAGUE<span></span></a>
+      <nav aria-label="看板导航">
+        <a href="#teams">战队</a><a href="#players">选手</a><a href="#history">归档</a>
+      </nav>
+      <button id="refresh" type="button">刷新数据</button>
+    </div>
+  </header>
+  <main class="frame">
+    <header class="intro">
+      <div class="season" id="season">2026–27 / 常规赛</div>
+      <h1>联赛积分榜</h1>
+      <p id="status" role="status">正在读取数据…</p>
+    </header>
+    <div id="dashboard" hidden>
+      <dl class="summary">
+        <div><dt>战队第一</dt><dd id="team-lead"></dd></div>
+        <div><dt>选手第一</dt><dd id="player-lead"></dd></div>
+        <div><dt>晋级线差距</dt><dd id="gap"></dd></div>
+      </dl>
+
+      <section id="teams" aria-labelledby="teams-title">
+        <div class="section-head">
+          <h2 id="teams-title">战队排名</h2>
+          <div class="section-actions"><span id="progress"></span><button id="team-detail" aria-pressed="false" type="button">更多数据</button></div>
+        </div>
+        <div class="table-box" id="team-table" role="region" aria-label="战队排名表" tabindex="0"></div>
+      </section>
+
+      <section id="players" aria-labelledby="players-title">
+        <div class="section-head">
+          <h2 id="players-title">选手排名</h2>
+          <div class="section-actions"><button id="player-detail" aria-pressed="false" type="button">更多数据</button><button id="csv" type="button">导出 CSV</button></div>
+        </div>
+        <div class="filters">
+          <input id="query" type="search" aria-label="搜索选手" placeholder="搜索选手姓名">
+          <select id="team-filter" aria-label="按战队筛选"></select>
+          <select id="org-filter" aria-label="按组织筛选"></select>
+          <button id="reset" type="button">重置</button>
+          <span id="count" role="status"></span>
+        </div>
+        <div class="table-box player-box" id="player-table" role="region" aria-label="选手排名表" tabindex="0"></div>
+      </section>
+
+      <section class="secondary" aria-label="赛事详情">
+        <details id="matches"><summary>当日战报</summary><div class="table-box" id="match-table" role="region" aria-label="当日战报表" tabindex="0"></div></details>
+        <details id="highlights-section"><summary>数据亮点</summary><dl id="highlights"></dl></details>
+        <details id="history">
+          <summary>历史积分归档 <span id="history-count"></span></summary>
+          <div class="archive-controls">
+            <label>比赛日 <select id="archive-date"></select></label>
+            <label>榜单 <select id="archive-kind"><option value="teams">战队</option><option value="players">选手</option></select></label>
+          </div>
+          <div class="table-box" id="archive-table" role="region" aria-label="历史积分表" tabindex="0"></div>
+        </details>
+      </section>
+    </div>
+    <noscript>请启用 JavaScript 查看积分榜。</noscript>
+    <footer>
+      <div>数据来源 <a href="https://jankaku.com/m-league/live">Jankaku</a> · <a href="https://m-league.jp/stats/">M.LEAGUE 官网</a></div>
+      <div>更新计划 · 北京时间 周一、二、四、五 23:00</div>
+    </footer>
+  </main>
+</body>
+</html>

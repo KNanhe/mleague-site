@@ -1,0 +1,90 @@
+name: MLeague data and Pages
+
+'on':
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 15 * * 1,2,4,5'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Collect both data sources before publishing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mleague-pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh))
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Collect finished matches
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            match_date=$(date -u +%F)
+          else
+            match_date=$(TZ=Asia/Shanghai date +%F)
+          fi
+          for attempt in 1 2 3; do
+            if python scripts/update.py --date "$match_date"; then
+              exit 0
+            else
+              status=$?
+            fi
+            if [ "$status" -ne 75 ] || [ "$attempt" -eq 3 ]; then
+              exit "$status"
+            fi
+            sleep 600
+          done
+      - name: Archive changes on main
+        run: |
+          git config user.name 'mleague-bot'
+          git config user.email 'mleague-bot@users.noreply.github.com'
+          git add docs/data/latest.json docs/data/history.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update league data'
+            git push
+          fi
+
+  build:
+    needs: update
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.update.result == 'success' || needs.update.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
