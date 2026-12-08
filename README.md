@@ -21,4 +21,4 @@
 3. 定时表达式 `0 15 * * 1,2,4,5` 使用 UTC，对应北京时间每周一、二、四、五 23:00。遇未完赛会间隔 10 分钟重试，最多尝试三次。GitHub 可能延迟执行整点任务。
 4. 有效快照及历史归档由工作流提交至 `main`，同次运行直接上传 `docs` 并部署，无需个人访问令牌。若仓库限制向 `main` 推送，数据提交步骤须符合该仓库的分支规则。
 
-本项目已准备部署配置，尚未连接 GitHub 仓库或在 GitHub Actions 中执行。
+网站已部署至 [M.LEAGUE 中文数据站](https://knanhe.github.io/mleague-site/)。2026-12-09 的 [GitHub Actions 手动测试](https://github.com/KNanhe/mleague-site/actions/runs/48104838467) 验证了非比赛日保留快照、构建和发布。首个正式比赛日的定时触发仍待验证。
